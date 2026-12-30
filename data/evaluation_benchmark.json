@@ -1,0 +1,144 @@
+[
+  {
+    "case_id": "valid_scifi_single",
+    "category": "valid",
+    "expected_status": "pass",
+    "note": "Well-formed Sci-Fi concept unrelated to existing Starbound Chronicles.",
+    "idea": {
+      "title": "Echoes of Kepler",
+      "description": "Pilot a deep-sea probe beneath an alien ocean moon to map bio-luminescent ruins and decode lost beacon signals.",
+      "genre": "Sci-Fi",
+      "difficulty": "Normal",
+      "max_players": 1,
+      "setting": "A frozen subsurface ocean on Kepler-442b filled with ancient trenches",
+      "core_mechanics": ["Sonar exploration", "Acoustic puzzle decoding", "Submersible upgrades"],
+      "target_audience": "Exploration and mystery fans aged 12+"
+    }
+  },
+  {
+    "case_id": "valid_fantasy_coop",
+    "category": "valid",
+    "expected_status": "pass",
+    "note": "Valid multiplayer Fantasy concept.",
+    "idea": {
+      "title": "Ashen Cartographers",
+      "description": "Cooperate with a party of mapmakers to chart shifting volcanic islands while defending your camp from ash storms.",
+      "genre": "Fantasy",
+      "difficulty": "Hard",
+      "max_players": 4,
+      "setting": "A chain of unstable volcanic islands shaped by forgotten titans",
+      "core_mechanics": ["Dynamic map sketching", "Camp defense", "Elemental alchemy"],
+      "target_audience": "Co-op survival and RPG players aged 14+"
+    }
+  },
+  {
+    "case_id": "valid_survival_easy",
+    "category": "valid",
+    "expected_status": "pass",
+    "note": "Valid Survival concept at Easy difficulty.",
+    "idea": {
+      "title": "Pinewatch Outpost",
+      "description": "Maintain a remote mountain fire lookout through changing seasons by repairing trails, rationing supplies, and guiding hikers.",
+      "genre": "Survival",
+      "difficulty": "Easy",
+      "max_players": 2,
+      "setting": "A misty Pacific Northwest ridge during early autumn",
+      "core_mechanics": ["Weather forecasting", "Trail maintenance", "Resource rationing"],
+      "target_audience": "Cozy strategy and simulation players aged 10+"
+    }
+  },
+  {
+    "case_id": "incomplete_missing_fields",
+    "category": "incomplete",
+    "expected_status": "fail",
+    "note": "Missing setting and target_audience.",
+    "idea": {
+      "title": "Shadow Protocol",
+      "description": "Infiltrate guarded facilities and extract encrypted intelligence before lockdown completes.",
+      "genre": "Mystery",
+      "difficulty": "Normal",
+      "max_players": 1,
+      "core_mechanics": ["Stealth movement", "Hacking terminals"]
+    }
+  },
+  {
+    "case_id": "invalid_player_count_zero",
+    "category": "invalid_player_count",
+    "expected_status": "fail",
+    "note": "max_players below minimum supported value (1).",
+    "idea": {
+      "title": "Signal Zero",
+      "description": "Decode anomalous radio transmissions across abandoned desert relay towers before the storm closes in.",
+      "genre": "Mystery",
+      "difficulty": "Normal",
+      "max_players": 0,
+      "setting": "An arid desert plateau dotted with decommissioned radio dishes",
+      "core_mechanics": ["Radio tuning", "Clue deduction"],
+      "target_audience": "Narrative puzzle enthusiasts aged 13+"
+    }
+  },
+  {
+    "case_id": "invalid_player_count_high",
+    "category": "invalid_player_count",
+    "expected_status": "fail",
+    "note": "max_players above maximum supported value (16).",
+    "idea": {
+      "title": "Citadel Siege",
+      "description": "Coordinate massive wall defenses and supply convoys across a besieged valley fortress over ten dramatic days.",
+      "genre": "Fantasy",
+      "difficulty": "Hard",
+      "max_players": 25,
+      "setting": "A fortified stone valley surrounded by steep mountain passes",
+      "core_mechanics": ["Siege engineering", "Supply convoy routing"],
+      "target_audience": "Grand strategy players aged 15+"
+    }
+  },
+  {
+    "case_id": "vague_description",
+    "category": "vague",
+    "expected_status": "needs_improvement",
+    "note": "Structurally complete, but description and audience are vague.",
+    "idea": {
+      "title": "Skyward Quest",
+      "description": "A fun game where you do a cool adventure and win.",
+      "genre": "Fantasy",
+      "difficulty": "Easy",
+      "max_players": 2,
+      "setting": "Sunny floating sky islands above the clouds",
+      "core_mechanics": ["Gliding", "Coin collection"],
+      "target_audience": "Everyone"
+    }
+  },
+  {
+    "case_id": "exact_duplicate_starbound",
+    "category": "duplicate",
+    "expected_status": "needs_improvement",
+    "note": "Exact title match with data/game_ideas.json entry 'Starbound Chronicles'.",
+    "idea": {
+      "title": "Starbound Chronicles",
+      "description": "Restore power to a damaged colony ship trapped in an endless time loop before oxygen runs out.",
+      "genre": "Sci-Fi",
+      "difficulty": "Normal",
+      "max_players": 1,
+      "setting": "An abandoned orbital space station drifting in deep space",
+      "core_mechanics": ["Time-loop puzzle solving", "Power management"],
+      "target_audience": "Sci-Fi puzzle players aged 12+"
+    }
+  },
+  {
+    "case_id": "near_duplicate_neon_vault",
+    "category": "near_duplicate",
+    "expected_status": "needs_improvement",
+    "note": "Close title and setting/mechanics overlap with 'Neon Vault 2099'.",
+    "idea": {
+      "title": "Neon Vault 2098",
+      "description": "Lead a stealth squad into a megacorporation vault to steal a memory core in a rain-soaked neon metropolis.",
+      "genre": "Cyberpunk",
+      "difficulty": "Hard",
+      "max_players": 2,
+      "setting": "A rain-soaked neon metropolis in 2098",
+      "core_mechanics": ["Squad-based tactical stealth", "Vault infiltration"],
+      "target_audience": "Tactical stealth players aged 16+"
+    }
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "title": "Starbound Chronicles",
+    "genre": "Sci-Fi",
+    "max_players": 1,
+    "setting": "an abandoned orbital space station",
+    "core_mechanic": "time-loop puzzle solving",
+    "goal": "Restore power to the colony ship before oxygen runs out.",
+    "tone": "Tense and wondrous"
+  },
+  {
+    "title": "Runefall Guilds",
+    "genre": "Fantasy",
+    "max_players": 4,
+    "setting": "a floating archipelago of ancient temples",
+    "core_mechanic": "spell combination combat",
+    "goal": "Unite three rival guilds to seal an awakening rift.",
+    "tone": "Heroic and mythic"
+  },
+  {
+    "title": "Neon Vault 2099",
+    "genre": "Cyberpunk",
+    "max_players": 2,
+    "setting": "a rain-soaked neon metropolis in 2099",
+    "core_mechanic": "squad-based tactical stealth",
+    "goal": "Retrieve a stolen memory core from a megacorporation vault.",
+    "tone": "Gritty and fast-paced"
+  }
+]

@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: playforge-backend
+    restart: unless-stopped
+    environment:
+      PLAYFORGE_ENV: ${PLAYFORGE_ENV:-production}
+      PLAYFORGE_VERSION: ${PLAYFORGE_VERSION:-0.9.0}
+      RUN_AUTO_INIT_DB: "false"
+      DATABASE_URL: sqlite:////app/data/playforge.db
+      UVICORN_WORKERS: "1"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-20}
+      GEMINI_TEMPERATURE: ${GEMINI_TEMPERATURE:-0.7}
+    volumes:
+      - playforge_data:/app/data
+    ports:
+      # Bind only to loopback for local debugging; browser uses frontend /api proxy
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: playforge-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  playforge_data:
+    name: playforge_sqlite_data

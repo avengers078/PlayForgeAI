@@ -1,0 +1,35 @@
+# Git & VCS
+.git
+.gitignore
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local SQLite database files (use Docker volume instead)
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal
+
+# Frontend dev/test artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/e2e-screenshots/
+frontend/test-results/
+frontend/playwright-report/
+
+# Documentation & OS noise
+docs/
+.DS_Store
+.vscode/
+.idea/

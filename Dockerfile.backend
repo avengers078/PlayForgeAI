@@ -1,0 +1,36 @@
+# PlayForge AI Backend - Production Dockerfile
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    RUN_AUTO_INIT_DB=false \
+    DATABASE_URL=sqlite:////app/data/playforge.db
+
+WORKDIR /app
+
+# Install production-only Python dependencies (no pytest/httpx test tooling)
+COPY requirements-prod.txt ./
+RUN pip install --upgrade pip && pip install -r requirements-prod.txt
+
+# Copy application code and Alembic migrations
+COPY alembic.ini ./
+COPY alembic ./alembic
+COPY backend ./backend
+COPY data/game_ideas.json ./data/game_ideas.json
+COPY data/evaluation_benchmark.json ./data/evaluation_benchmark.json
+
+# Create non-root user and persistent data directory
+RUN chmod +x /app/backend/docker-entrypoint.sh \
+    && useradd --create-home --shell /bin/sh playforge \
+    && mkdir -p /app/data \
+    && chown -R playforge:playforge /app
+
+USER playforge
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+ENTRYPOINT ["/app/backend/docker-entrypoint.sh"]
