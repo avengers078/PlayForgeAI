@@ -58,7 +58,7 @@ cp .env.example .env
 ```
 Key variables:
 - `GEMINI_API_KEY`: Optional local key from Google AI Studio (required only for `provider="gemini"`). Never expose this key in the frontend or commit `.env`.
-- `GEMINI_MODEL`: Default `gemini-2.5-flash`
+- `GEMINI_MODEL`: Default `gemini-3.5-flash-lite`
 - `GEMINI_TIMEOUT_SECONDS`: Default `20`
 - `GEMINI_TEMPERATURE`: Default `0.7`
 - `DATABASE_URL`: Optional SQLAlchemy URL (defaults to `sqlite:///./data/playforge.db`)

@@ -134,7 +134,7 @@ def test_gemini_service_rate_limit_error() -> None:
 
 def test_gemini_service_generic_api_error() -> None:
     def raise_api_error(**kwargs):
-        raise errors.APIError(400, {"error": {"message": "Bad request"}})
+        raise errors.APIError(404, {"error": {"message": "Model not found"}})
 
     service = GeminiGameService(
         api_key="fake-test-key",
@@ -142,8 +142,74 @@ def test_gemini_service_generic_api_error() -> None:
         max_retries=0,
     )
 
-    with pytest.raises(GeminiServiceError):
+    with pytest.raises(GeminiServiceError, match=r"HTTP 404") as exc_info:
         service.generate_game_idea(genre="Fantasy", difficulty="Normal", max_players=1)
+    assert "fake-test-key" not in str(exc_info.value)
+
+
+def test_gemini_service_reads_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    default_service = GeminiGameService(api_key="fake-test-key")
+    assert default_service.model == "gemini-3.5-flash-lite"
+
+    monkeypatch.setenv("GEMINI_MODEL", "custom-test-model")
+    env_service = GeminiGameService(api_key="fake-test-key")
+    assert env_service.model == "custom-test-model"
+
+
+@pytest.mark.parametrize("code", [500, 502, 503])
+def test_gemini_service_preserves_5xx_status_and_hides_secrets(code: int) -> None:
+    secret_key = "fake-secret-key-xyz"
+    attempts = 0
+
+    def raise_5xx(**kwargs):
+        nonlocal attempts
+        attempts += 1
+        raise errors.APIError(
+            code,
+            {"error": {"status": "UNAVAILABLE", "message": f"Server error with key {secret_key}"}},
+        )
+
+    service = GeminiGameService(
+        api_key=secret_key,
+        client=_make_mock_client(raise_5xx),
+        max_retries=1,
+        retry_backoff_seconds=0.0,
+    )
+
+    with pytest.raises(GeminiServiceError) as exc_info:
+        service.generate_game_idea(genre="Sci-Fi", difficulty="Normal", max_players=1)
+
+    assert f"HTTP {code}" in str(exc_info.value)
+    assert secret_key not in str(exc_info.value)
+    assert isinstance(exc_info.value.__cause__, errors.APIError)
+    assert attempts == 2  # verifies retry behavior preserved
+
+
+def test_smoke_test_diagnostic_sanitizes_secrets() -> None:
+    from scripts.gemini_smoke_test import format_failure_diagnostics
+
+    secret_key = "my-local-secret-123"
+    api_err = errors.APIError(
+        503,
+        {
+            "error": {
+                "status": "UNAVAILABLE",
+                "message": f"Backend overloaded; key={secret_key} token=AIzaSyFakeToken1234567890 Bearer abc.def.ghi",
+            }
+        },
+    )
+    wrapped = GeminiServiceError("Gemini API is temporarily unavailable (HTTP 503).")
+    wrapped.__cause__ = api_err
+
+    lines = format_failure_diagnostics(wrapped, api_key=secret_key)
+    joined = "\n".join(lines)
+    assert "HTTP Code: 503" in joined
+    assert "UNAVAILABLE" in joined
+    assert secret_key not in joined
+    assert "AIzaSyFakeToken" not in joined
+    assert "abc.def.ghi" not in joined
+    assert "[REDACTED]" in joined
 
 
 # ------------------------------------------------------------------------------

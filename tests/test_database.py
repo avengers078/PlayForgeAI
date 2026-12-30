@@ -181,7 +181,7 @@ def test_generation_persistence_and_failed_generation_not_saved(client: TestClie
     assert r_gemini.status_code == 201
     gemini_body = r_gemini.json()
     assert gemini_body["source"] == "gemini"
-    assert gemini_body["ai_model"] == "gemini-2.5-flash"
+    assert gemini_body["ai_model"] == "gemini-3.5-flash-lite"
     assert gemini_body["token_usage"]["total_tokens"] == 240
 
     # 3. Failed Gemini generation (rate limit) is NOT saved

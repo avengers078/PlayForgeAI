@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 DifficultyLevel = Literal["Easy", "Normal", "Hard"]
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_TIMEOUT_SECONDS = 20.0
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_MAX_OUTPUT_TOKENS = 1024
@@ -245,6 +245,7 @@ class GeminiGameService:
         )
 
         last_error: GeminiServiceError | None = None
+        last_cause: Exception | None = None
 
         for attempt in range(self.max_retries + 1):
             try:
@@ -255,6 +256,7 @@ class GeminiGameService:
                 )
             except errors.APIError as error:
                 status_code = getattr(error, "code", None)
+                last_cause = error
                 if status_code == 429:
                     last_error = GeminiRateLimitError(
                         "Gemini API rate limit reached. Please try again shortly."
@@ -265,14 +267,18 @@ class GeminiGameService:
                     )
                 elif status_code is not None and status_code >= 500:
                     last_error = GeminiServiceError(
-                        "Gemini API is temporarily unavailable."
+                        f"Gemini API is temporarily unavailable (HTTP {status_code})."
                     )
                 else:
-                    raise GeminiServiceError(
-                        "Gemini API request failed."
-                    ) from error
+                    detail = (
+                        f"Gemini API request failed (HTTP {status_code})."
+                        if status_code is not None
+                        else "Gemini API request failed."
+                    )
+                    raise GeminiServiceError(detail) from error
             except Exception as error:
                 if _is_timeout_error(error):
+                    last_cause = error
                     last_error = GeminiTimeoutError(
                         "Gemini API request timed out. Please try again."
                     )
@@ -292,4 +298,6 @@ class GeminiGameService:
                 time.sleep(self.retry_backoff_seconds * (2 ** attempt))
 
         assert last_error is not None
+        if last_cause is not None:
+            raise last_error from last_cause
         raise last_error
